@@ -1,0 +1,1 @@
+var CONFIG = { API: 'https://script.google.com/macros/s/AKfycbxGwETK58Ql3y96LVYmIsNKSUupocBtOmEIcicWZfjxhlcr20tZ9FTlpP7tK1D_GmH3/exec', CLIENT_ID: '916847383387-s7vbqp98fg5k8ri72oqr489uvgu9g6q4.apps.googleusercontent.com' };
