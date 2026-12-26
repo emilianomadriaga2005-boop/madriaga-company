@@ -141,17 +141,17 @@ function api(fn, args) {
     .then(function (r) { return r.json(); }, function () { var e = new Error('sin señal'); e.red = true; throw e; })
     .then(function (j) { if (!j.ok) { var e = new Error(j.error); if (/entrar con Google|Sin permiso/.test(j.error)) e.login = true; throw e; } return j.r; });
 }
-function call(fn, args, ok) {
-  if (!tokOk() && !(esEscritura(fn) && !navigator.onLine)) return login(function () { call(fn, args, ok); });
+function call(fn, args, ok, mal) {
+  if (!tokOk() && !(esEscritura(fn) && !navigator.onLine)) return login(function () { call(fn, args, ok, mal); });
   if (esEscritura(fn) && !navigator.onLine) { COLA.push({ fn: fn, args: args }); guardaCola(); toast('Sin señal: se guardará solo cuando vuelva'); return ok && ok('pendiente'); }
   api(fn, args).then(function (r) {
     if (fn === 'getBoot') try { localStorage.setItem('boot', JSON.stringify(r)); } catch (e) {}
     ok && ok(r);
   }, function (e) {
-    if (e.login) { TOK = null; localStorage.removeItem('tok'); return login(function () { call(fn, args, ok); }); }
+    if (e.login) { TOK = null; localStorage.removeItem('tok'); return login(function () { call(fn, args, ok, mal); }); }
     if (e.red && esEscritura(fn)) { COLA.push({ fn: fn, args: args }); guardaCola(); toast('Sin señal: se guardará solo cuando vuelva'); return ok && ok('pendiente'); }
     if (e.red && fn === 'getBoot' && localStorage.getItem('boot')) { toast('Sin señal: mostrando lo último guardado'); return ok && ok(JSON.parse(localStorage.getItem('boot'))); }
-    toast('No se pudo: ' + (e.red ? 'sin señal' : e.message), true); busy(false);
+    toast('No se pudo: ' + (e.red ? 'sin señal' : e.message), true); busy(false); mal && mal(e.red ? 'sin señal' : e.message);
   });
 }
 var vaciando = false;
@@ -450,7 +450,10 @@ AFTER.ficha = function () {
   window.onFotoLista = function (d) {
     box.style.display = 'flex'; box.innerHTML = '<img src="' + d + '" alt="" style="width:100%;display:block;opacity:.5">';
     toast('Subiendo foto…');
-    call('guardarFotoAnimal', [a.n, d], function (id) { a.foto = id; box.querySelector('img').style.opacity = 1; toast('Foto guardada'); });
+    call('guardarFotoAnimal', [a.n, d], function (id) {
+      if (id === 'pendiente') return; // sin señal: ya avisó y se sube sola después
+      a.foto = id; var im = box.querySelector('img'); if (im) im.style.opacity = 1; toast('Foto guardada');
+    }, function (m) { box.innerHTML = '<div style="padding:18px;text-align:center;color:#a3164a">No se guardó la foto: ' + esc(m) + '</div>'; });
   };
   call('getFicha', [B.animales[V.an].n], function (f) {
     document.getElementById('flm').textContent = f.esLechera ? Math.round(f.litrosMes) + ' L' : '—';
