@@ -88,6 +88,29 @@ nav svg{width:26px;height:26px}
 .sw:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}
 .sw.on{background:#2fae6b}.sw.on:after{left:26px}
 .warn{background:#ffe3e3;border:2px solid #f19a9a;border-radius:16px;padding:12px 14px;margin-top:14px;font:700 15px/1.4 Nunito,sans-serif;color:#7a1f1f}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:26px;padding:4px;gap:6px}
+.tabs button{min-height:46px;border:0;border-radius:23px;background:none;font:800 16px Nunito,sans-serif}
+.tabs .on{background:#2e7d31;color:#fff}
+.fam{background:#fff;border-radius:22px;padding:12px;box-shadow:0 2px 0 #e9e2d3}
+.an{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:4px;border-radius:14px;font:800 17px/1.2 Nunito,sans-serif}
+.an small{display:block;font:700 14px/1.3 Nunito,sans-serif;color:#6b665d}
+.kids{list-style:none;margin:0 0 0 29px;padding:0}
+.kids li{position:relative;padding:5px 0 0 26px}
+.kids li:before{content:'';position:absolute;left:0;top:0;width:22px;height:36px;border-left:4px solid #8a5a34;border-bottom:4px solid #8a5a34;border-bottom-left-radius:14px}
+.kids li:not(:last-child):after{content:'';position:absolute;left:0;top:0;bottom:0;border-left:4px solid #8a5a34}
+.kids .face svg{width:44px;height:44px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nd{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:3px solid #cfe6c4;border-radius:20px;padding:10px 8px;text-align:center;font:800 16px/1.2 Nunito,sans-serif;width:100%}
+.nd small{font:700 13px/1.3 Nunito,sans-serif;color:#6b665d}
+.nd.no{border-style:dashed;border-color:#d8b26a;background:#fffaf0;color:#6b4a00;justify-content:center;min-height:128px}
+.nd.yo{background:#2e7d31;border-color:#2e7d31;color:#fff;width:72%;margin:0 auto;font-size:20px}.nd.yo small{color:#fff;font-size:14px}
+.nd.yo .face svg{width:76px;height:76px}
+.br{height:22px;width:calc(50% + 6px);margin:0 auto;border:4px solid #8a5a34;border-top:0;border-radius:0 0 14px 14px}
+.st{width:4px;height:20px;background:#8a5a34;margin:0 auto}
+.sec{background:#e9f5df;border-radius:22px;padding:12px}
+.sec h2{margin:0 0 8px;text-align:center;font:800 19px 'Baloo 2',sans-serif;color:#1d2a44}
+.sec .nd{border-color:#fff}
+.vac{margin:0;text-align:center;font:700 15px Nunito,sans-serif;color:#5b564d}
 @media (prefers-reduced-motion:no-preference){.btn:active,.pl:active,.tile:active{transform:scale(.97)}}
 #login{position:fixed;inset:0;background:linear-gradient(#6fd3ff,#e0f7ff 60%,#9fdc6c);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
 .lgbox{background:#fff;border-radius:24px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.1)}
@@ -234,7 +257,7 @@ function faceOf(n) {
 }
 function page(key, title, sub, acc, body) {
   var simple = MODO === 'simple';
-  var back = V.view !== 'inicio' ? '<button class="back" aria-label="Volver" onclick="go(\'' + (V.view === 'ficha' ? 'animales' : 'inicio') + '\')">' + ico('back', acc, 28) + '</button>' : '';
+  var back = V.view !== 'inicio' ? '<button class="back" aria-label="Volver" onclick="go(\'' + (V.view === 'ficha' || V.view === 'arbol' ? 'animales' : 'inicio') + '\')">' + ico('back', acc, 28) + '</button>' : '';
   var navItems = simple ? [['home', 'Inicio', 'inicio'], ['basket', 'Encargos', 'encargos'], ['coin', 'Venta', 'venta']]
     : [['home', 'Inicio', 'inicio'], ['drop', 'Ordeña', 'ordena'], ['coin', 'Venta', 'venta'], ['basket', 'Encargos', 'encargos'], ['hist', 'Historial', 'anotado']];
   var nav = '<nav>' + navItems.map(function (n) {
@@ -417,18 +440,79 @@ window.saveG = function () {
 };
 
 // ---------------- ANIMALES Y FICHA ----------------
+var TABAN = 'L', MINI = {};
+function mini(a) { return '<span class="mini" data-f="' + esc(a.foto || '') + '">' + (MINI[a.foto] ? imgMini(MINI[a.foto]) : faceOf(a.n)) + '</span>'; }
+function imgMini(d) { return '<img src="' + d + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block">'; }
+function cargaMini() {
+  var ids = B.animales.map(function (a) { return a.foto || ''; }).filter(function (x) { return x && !MINI[x]; });
+  if (!ids.length) return;
+  call('getFotos', [ids], function (fs) { fs.forEach(function (d, i) { if (!d) return; MINI[ids[i]] = d;
+    document.querySelectorAll('.mini[data-f="' + ids[i] + '"]').forEach(function (e) { e.innerHTML = imgMini(d); }); }); });
+}
+// ---- familias: los nombres se comparan sin espacios al final ----
+function lim(s) { return String(s || '').trim(); }
+function animalDe(n) { n = lim(n); return n ? B.animales.filter(function (a) { return lim(a.n) === n; })[0] : null; }
+function criasDe(a, soloMadre) { var n = lim(a.n); return B.animales.filter(function (x) { return x !== a && (lim(x.madre) === n || (!soloMadre && lim(x.padre) === n)); }); }
+function descDe(a) { var out = [a]; for (var i = 0; i < out.length; i++) criasDe(out[i]).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); return out; }
+function subDe(a) { return (/^(Vendida|Murió)$/.test(a.estado) ? a.estado : a.tipo) + (a.nac ? ' · nació ' + a.nac.split('-').reverse().join('/') : ''); }
+function verArbol(a) { return ' onclick="go(\'arbol\',{an:' + B.animales.indexOf(a) + '})"'; }
+function filaFam(a, sub) { return '<button class="an"' + verArbol(a) + '>' + mini(a) + '<span>' + esc(lim(a.n)) + '<small>' + esc(sub) + '</small></span></button>'; }
+function ramaDe(a, vistos) {
+  vistos = vistos.concat([a]);
+  var k = criasDe(a, true).filter(function (x) { return vistos.indexOf(x) < 0; });
+  return k.length ? '<ul class="kids">' + k.map(function (x) { return '<li>' + filaFam(x, subDe(x)) + ramaDe(x, vistos) + '</li>'; }).join('') + '</ul>' : '';
+}
+function familias() {
+  var raiz = B.animales.filter(function (a) { return !animalDe(a.madre); }), fam = [], sol = [];
+  raiz.forEach(function (a) { (criasDe(a, true).length ? fam : sol).push(a); });
+  return fam.map(function (a) { var n = criasDe(a, true).length; return '<div class="fam">' + filaFam(a, n === 1 ? '1 cría' : n + ' crías') + ramaDe(a, []) + '</div>'; }).join('') +
+    (sol.length ? '<div class="sec"><h2>Sin madre ni crías anotadas</h2>' + sol.map(function (a) { return filaFam(a, subDe(a)); }).join('') + '</div>' : '');
+}
+window.tabAn = function (t) { TABAN = t; render(); };
 VIEWS.animales = function () {
   var G = '#2e7d31';
-  return page('animales', 'Animales', '', G, B.animales.map(function (a, i) {
-    return '<button class="cd row" style="border:0;text-align:left;width:100%" onclick="go(\'ficha\',{an:' + i + '})"><span id="th' + i + '">' + faceOf(a.n) + '</span><span style="flex:1"><span style="display:block;font:800 17px Nunito">' + esc(a.n) + '</span><span style="font:700 14px Nunito;color:#3a9c3d">' + esc(a.estado || a.tipo) + '</span>' +
+  var tabs = '<div class="tabs"><button class="' + (TABAN === 'L' ? 'on' : '') + '" onclick="tabAn(\'L\')">Lista</button><button class="' + (TABAN === 'F' ? 'on' : '') + '" onclick="tabAn(\'F\')">Familias</button></div>';
+  if (TABAN === 'F') return page('animales', 'Animales', '', G, tabs + familias());
+  return page('animales', 'Animales', '', G, tabs + B.animales.map(function (a, i) {
+    return '<button class="cd row" style="border:0;text-align:left;width:100%" onclick="go(\'ficha\',{an:' + i + '})">' + mini(a) + '<span style="flex:1"><span style="display:block;font:800 17px Nunito">' + esc(a.n) + '</span><span style="font:700 14px Nunito;color:#3a9c3d">' + esc(a.estado || a.tipo) + '</span>' +
       (a.aviso ? ' <span class="tag" style="background:#fff1c9;color:#5a4300">' + esc(a.aviso) + '</span>' : '') + '</span>' + ico('back', '#b9b2a5', 22).replace('M15 5l-7 7 7 7', 'M9 5l7 7-7 7') + '</button>';
   }).join('') + '<p class="note">Para agregar un animal, escribe una fila nueva en la hoja Animales de la planilla.</p>');
 };
-AFTER.animales = function () {
-  var ids = B.animales.map(function (a) { return a.foto || ''; });
-  if (!ids.some(Boolean)) return;
-  call('getFotos', [ids], function (fs) { fs.forEach(function (d, i) { var e = document.getElementById('th' + i);
-    if (d && e) e.innerHTML = '<img src="' + d + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block">'; }); });
+AFTER.animales = function () { cargaMini(); };
+function cajaPadre(n, rol) {
+  if (!lim(n)) return '<button class="nd no" onclick="editaPadres()">' + rol + '<small>Falta anotar. Toca para agregar</small></button>';
+  var a = animalDe(n), de = a && [lim(a.madre), lim(a.padre)].filter(Boolean).join(' y ');
+  return a ? '<button class="nd"' + verArbol(a) + '><small>' + rol + '</small>' + mini(a) + esc(lim(a.n)) + (de ? '<small>Cría de ' + esc(de) + '</small>' : '') + '</button>'
+    : '<div class="nd"><small>' + rol + '</small>' + faceOf(lim(n)) + esc(lim(n)) + '<small>No está en la lista de animales</small></div>';
+}
+function grupoAn(L) { return '<div class="par">' + L.map(function (a) { return '<button class="nd"' + verArbol(a) + '>' + mini(a) + esc(lim(a.n)) + '<small>' + esc(subDe(a)) + '</small></button>'; }).join('') + '</div>'; }
+VIEWS.arbol = function () {
+  var a = B.animales[V.an], k = criasDe(a), m = lim(a.madre), p = lim(a.padre), G = '#2e7d31';
+  var h = B.animales.filter(function (x) { return x !== a && ((m && lim(x.madre) === m) || (p && lim(x.padre) === p)); });
+  return page('animales', 'Su familia', lim(a.n), G,
+    '<div><div class="par">' + cajaPadre(m, 'Madre') + cajaPadre(p, 'Padre') + '</div><div class="br"></div><div class="st"></div>' +
+    '<div class="nd yo">' + mini(a) + esc(lim(a.n)) + '<small>' + esc(subDe(a)) + '</small></div><div class="st"></div>' +
+    '<div class="sec">' + (k.length ? '<h2>' + (k.length === 1 ? 'Su cría' : 'Sus ' + k.length + ' crías') + '</h2>' + grupoAn(k) : '<p class="vac">Sin crías anotadas</p>') + '</div></div>' +
+    (h.length ? '<div class="sec" style="background:#fff1c9"><h2>' + (h.length === 1 ? 'Hermano o hermana' : 'Hermanos') + '</h2>' + grupoAn(h) + '</div>' : '') +
+    '<button class="btn" style="background:' + G + '" onclick="editaPadres()">Anotar madre o padre</button>' +
+    '<button class="btn" style="background:#fff;color:' + G + ';border:3px solid #cfe6c4" onclick="go(\'ficha\',{an:' + V.an + '})">Ver su ficha</button>');
+};
+AFTER.arbol = function () { cargaMini(); };
+window.editaPadres = function () {
+  var a = B.animales[V.an], no = descDe(a), m = animalDe(a.madre), p = animalDe(a.padre);
+  var op = function (re, si, cur) { return '<option value="">No se sabe</option>' + B.animales.filter(function (x) { return x === cur || (no.indexOf(x) < 0 && re.test(x.tipo) === si); })
+    .map(function (x) { return '<option value="' + esc(x.n) + '"' + (x === cur ? ' selected' : '') + '>' + esc(lim(x.n)) + '</option>'; }).join(''); };
+  document.getElementById('sheet').innerHTML = '<div class="grab"></div><h1 style="font-size:26px;margin-bottom:12px">Padres de ' + esc(lim(a.n)) + '</h1>' +
+    '<label><span class="lb">Madre</span><select class="in" id="pm">' + op(/toro|ternero/i, false, m) + '</select></label>' +
+    '<label style="display:block;margin-top:12px"><span class="lb">Padre (toro del campo)</span><select class="in" id="pp" onchange="if(this.value)document.getElementById(\'pf\').value=\'\'">' + op(/toro/i, true, p) + '</select></label>' +
+    '<label style="display:block;margin-top:12px"><span class="lb">O un toro de afuera</span><input class="in" id="pf" maxlength="40" placeholder="Ej: toro del vecino" oninput="if(this.value)document.getElementById(\'pp\').value=\'\'" value="' + esc(p ? '' : lim(a.padre)) + '"></label>' +
+    '<div class="acts"><button class="btn lt" onclick="cierraR()">Cancelar</button><button class="btn" id="save" style="background:#2e7d31" onclick="guardaPadres()">Guardar</button></div>';
+  document.getElementById('sheet').style.display = document.getElementById('sheetBg').style.display = 'block';
+};
+window.guardaPadres = function () {
+  var a = B.animales[V.an], m = document.getElementById('pm').value, p = val('pf') || document.getElementById('pp').value;
+  busy(true);
+  call('guardarPadres', [a.n, m, p], function (r) { a.madre = m; a.padre = p; busy(false); cierraR(); if (r !== 'pendiente') toast('Guardado'); if (V.view === 'arbol') render(); });
 };
 VIEWS.ficha = function () {
   var a = B.animales[V.an], G = '#2e7d31';
@@ -442,6 +526,7 @@ VIEWS.ficha = function () {
     '<div class="cd" style="text-align:center"><div style="font:700 13px Nunito;color:#6b665d">Promedio</div><div id="fpr" style="font:800 20px \'Baloo 2\';color:#2f86d6">…</div></div></div>' +
     '<div class="cd" id="fbars"><div style="font:800 15px Nunito;margin-bottom:8px">Litros por día este mes</div><div class="bars"></div></div>' + pr +
     '<div class="cd"><div style="font:800 15px Nunito;margin-bottom:4px">Historial</div><div id="fev" style="font:700 14px/1.5 Nunito;color:#4a463f">…</div></div>' +
+    '<button class="btn" style="background:' + G + '" onclick="go(\'arbol\',{an:' + V.an + '})">Ver su familia</button>' +
     '<button class="btn" style="background:#1b8b80" onclick="go(\'historial\',{animal:B.animales[' + V.an + '].n})">Anotar en historial</button>');
 };
 AFTER.ficha = function () {
