@@ -1,6 +1,8 @@
 // Guarda la app en el celular para que abra sin señal
-var C = 'madriaga-v3';
-var BASE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var C = 'madriaga-v4';
+var BASE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+  'img/campo.jpg', 'img/franja-vaca.jpg', 'img/franja-volcan.jpg', 'img/ordena.webp', 'img/quesos.webp', 'img/venta.webp', 'img/encargos.webp',
+  'img/reparto.webp', 'img/gasto.webp', 'img/animales.webp', 'img/historial.webp', 'img/trabajo.webp'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(BASE); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {
