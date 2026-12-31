@@ -55,7 +55,20 @@ textarea.in{height:96px;padding:12px 14px;resize:none}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;height:74px;background:#fff;border-top:1px solid #d5dccb;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom,0)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:600 13px Archivo,sans-serif;color:#586459;width:72px;min-height:56px;justify-content:center}
 nav svg{width:26px;height:26px}
-.face svg{width:52px;height:52px;display:block}
+.face svg,.mini img{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block}
+.pl .face svg,.pl .mini img{width:34px;height:34px}
+.pl.cf{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border-radius:23px}
+.ic .face svg,.ic .mini img{width:48px;height:48px;border-radius:12px}
+.tabs.t3{grid-template-columns:1fr 1fr 1fr}
+.gf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ft{position:relative;display:block;background:#fff;border-radius:14px;overflow:hidden;border:0;padding:0;width:100%;text-align:center;font:600 16px/1.2 Archivo,sans-serif;color:#17261c;cursor:pointer}
+.ft>span:last-child{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 8px}
+.ft .mini img{width:100%;height:auto;aspect-ratio:1;border-radius:0}
+.ft .va{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1;background:#dbe3d0;color:#1f3d2b;font-size:15px}
+.ft .face svg{width:100%;height:auto;border-radius:0}
+.ft:focus-within{outline:3px solid #c9a13a}
+.ffo{position:relative;background:#dbe3d0;min-height:84px;display:flex;align-items:center;justify-content:center;font:600 15px Archivo,sans-serif;color:#586459}
+.ffo img{display:block;width:100%;max-height:360px;object-fit:cover}
 .row{display:flex;align-items:center;gap:12px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#17261c;color:#fff;padding:12px 20px;border-radius:14px;font:700 16px Archivo,sans-serif;display:none;z-index:12;max-width:90%;text-align:center}
 #toast.err{background:#a3301c}
@@ -106,13 +119,13 @@ nav svg{width:26px;height:26px}
 .kids li{position:relative;padding:5px 0 0 26px}
 .kids li:before{content:'';position:absolute;left:0;top:0;width:22px;height:36px;border-left:2px solid #6e5236;border-bottom:2px solid #6e5236;border-bottom-left-radius:14px}
 .kids li:not(:last-child):after{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid #6e5236}
-.kids .face svg{width:44px;height:44px}
+.kids .face svg,.kids .mini img{width:44px;height:44px}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .nd{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:2px solid #c3cfb9;border-radius:14px;padding:10px 8px;text-align:center;font:700 16px/1.2 Archivo,sans-serif;width:100%}
 .nd small{font:700 13px/1.3 Archivo,sans-serif;color:#586459}
 .nd.no{border-style:dashed;border-color:#c9a13a;background:#fffbee;color:#6b4a00;justify-content:center;min-height:128px}
 .nd.yo{background:#1f3d2b;border-color:#1f3d2b;color:#fff;width:72%;margin:0 auto;font-size:20px}.nd.yo small{color:#fff;font-size:14px}
-.nd.yo .face svg{width:76px;height:76px}
+.nd.yo .face svg,.nd.yo .mini img{width:76px;height:76px}
 .br{height:22px;width:calc(50% + 6px);margin:0 auto;border:2px solid #6e5236;border-top:0;border-radius:0 0 14px 14px}
 .st{width:2px;height:20px;background:#6e5236;margin:0 auto}
 .sec{background:#dbe3d0;border-radius:14px;padding:12px}
@@ -264,7 +277,7 @@ function faceOf(n) { // sin foto todavía: las iniciales
   var p = String(n).trim().split(/\s+/), t = (p[0] || '?').charAt(0) + (p.length > 1 ? p[1].charAt(0) : '');
   return '<span class="face"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#c9d5bd"/><text x="40" y="51" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="30" fill="#1f3d2b">' + esc(t.toUpperCase()) + '</text></svg></span>';
 }
-function page(key, title, sub, acc, body, banda) {
+function page(key, title, sub, acc, body, banda, foto) {
   var simple = MODO === 'simple';
   var back = V.view !== 'inicio' ? '<button class="back" aria-label="Volver" onclick="go(\'' + (V.view === 'ficha' || V.view === 'arbol' ? 'animales' : 'inicio') + '\')">' + ico('back', acc, 28) + '</button>' : '';
   var navItems = simple ? [['home', 'Inicio', 'inicio'], ['basket', 'Encargos', 'encargos'], ['coin', 'Venta', 'venta']]
@@ -274,7 +287,7 @@ function page(key, title, sub, acc, body, banda) {
   }).join('') + '</nav>';
   var img = key === 'inicio' ? ['gr', 'campo'] : ['fr', /^(ordena|quesos|animales|ficha|historial)$/.test(key) ? 'franja-vaca' : 'franja-volcan'];
   return '<div class="hero"><div><div class="brand">Madriaga company</div><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' + back + '</div>' +
-    '<img class="esc ' + img[0] + '" src="' + IMG + img[1] + '.jpg" alt="">' + (banda || '') + '<div class="body">' + body + '</div>' + nav;
+    (foto || '<img class="esc ' + img[0] + '" src="' + IMG + img[1] + '.jpg" alt="">') + (banda || '') + '<div class="body">' + body + '</div>' + nav;
 }
 window.go = function (v, o) {
   if (MODO === 'simple' && ['inicio', 'encargos', 'venta'].indexOf(v) < 0) v = 'inicio';
@@ -453,12 +466,30 @@ window.saveG = function () {
 // ---------------- ANIMALES Y FICHA ----------------
 var TABAN = 'L', MINI = {};
 function mini(a) { return '<span class="mini" data-f="' + esc(a.foto || '') + '">' + (MINI[a.foto] ? imgMini(MINI[a.foto]) : faceOf(a.n)) + '</span>'; }
-function imgMini(d) { return '<img src="' + d + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block">'; }
+function imgMini(d) { return '<img src="' + d + '" alt="">'; }
+function ponMini(id, d) { MINI[id] = d; document.querySelectorAll('.mini[data-f="' + id + '"]').forEach(function (e) { e.innerHTML = imgMini(d); }); }
+var PIDE = {};
+function guardaMini(id, d) { try { caches.open('fotos-madriaga').then(function (c) { c.put('foto-' + id, new Response(d)); }).catch(function () {}); } catch (e) {} }
 function cargaMini() {
-  var ids = B.animales.map(function (a) { return a.foto || ''; }).filter(function (x) { return x && !MINI[x]; });
+  var ids = B.animales.map(function (a) { return a.foto || ''; }).filter(function (x) { return x && !MINI[x] && !PIDE[x]; });
   if (!ids.length) return;
-  call('getFotos', [ids], function (fs) { fs.forEach(function (d, i) { if (!d) return; MINI[ids[i]] = d;
-    document.querySelectorAll('.mini[data-f="' + ids[i] + '"]').forEach(function (e) { e.innerHTML = imgMini(d); }); }); });
+  ids.forEach(function (x) { PIDE[x] = 1; });
+  var pide = function (faltan) {
+    if (!faltan.length) return;
+    var L = faltan.slice(0, 6), fin = function () { L.forEach(function (x) { delete PIDE[x]; }); };
+    call('getFotos', [L], function (fs) { fin(); (fs || []).forEach(function (d, i) { if (d) { ponMini(L[i], d); guardaMini(L[i], d); } }); pide(faltan.slice(6)); },
+      function () { faltan.forEach(function (x) { delete PIDE[x]; }); });
+  };
+  var busca = window.caches ? caches.open('fotos-madriaga').then(function (c) { return Promise.all(ids.map(function (x) {
+    return c.match('foto-' + x).then(function (q) { return q ? q.text().then(function (d) { delete PIDE[x]; ponMini(x, d); return ''; }) : x; }); })); }) : Promise.resolve(ids);
+  busca.catch(function () { return ids; }).then(function (L) { pide(L.filter(Boolean)); });
+}
+function subeFoto(a, d, ok, mal) { // la misma foto queda para todas las pantallas
+  toast('Subiendo foto…');
+  call('guardarFotoAnimal', [a.n, d], function (id) {
+    if (id === 'pendiente') return ok(false); // sin señal: ya avisó y se sube sola después
+    a.foto = id; MINI[id] = d; toast('Foto guardada'); ok(true);
+  }, mal);
 }
 // ---- familias: los nombres se comparan sin espacios al final ----
 function lim(s) { return String(s || '').trim(); }
@@ -479,10 +510,24 @@ function familias() {
   return fam.map(function (a) { var n = criasDe(a, true).length; return '<div class="fam">' + filaFam(a, n === 1 ? '1 cría' : n + ' crías') + ramaDe(a, []) + '</div>'; }).join('') +
     (sol.length ? '<div class="sec"><h2>Sin madre ni crías anotadas</h2>' + sol.map(function (a) { return filaFam(a, subDe(a)); }).join('') + '</div>' : '');
 }
+function cuadroFoto(a, i) {
+  if (a.foto) return '<button class="ft" onclick="go(\'ficha\',{an:' + i + '})">' + mini(a) + '<span>' + esc(lim(a.n)) + '</span></button>';
+  return '<label class="ft"><span class="va">' + ico('cam', '#1f3d2b', 40) + 'Agregar foto</span><input type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Agregar foto de ' + esc(lim(a.n)) + '" onchange="fotoDe(' + i + ',this)"><span>' + esc(lim(a.n)) + '</span></label>';
+}
+window.fotoDe = function (i, inp) {
+  var f = inp.files && inp.files[0], a = B.animales[i], va = inp.parentNode.querySelector('.va'); if (!f) return;
+  achicar(f, 1280, function (d) {
+    va.innerHTML = '<img src="' + d + '" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.5">';
+    var sigue = function () { if (V.view === 'animales' && TABAN === 'P') { var y = window.scrollY; render(); window.scrollTo(0, y); } };
+    subeFoto(a, d, function (ya) { if (ya) sigue(); }, sigue);
+  });
+};
 window.tabAn = function (t) { TABAN = t; render(); };
 VIEWS.animales = function () {
   var G = '#1f3d2b';
-  var tabs = '<div class="tabs"><button class="' + (TABAN === 'L' ? 'on' : '') + '" onclick="tabAn(\'L\')">Lista</button><button class="' + (TABAN === 'F' ? 'on' : '') + '" onclick="tabAn(\'F\')">Familias</button></div>';
+  var faltan = B.animales.filter(function (a) { return !a.foto; }).length;
+  var tabs = '<div class="tabs t3">' + [['L', 'Lista'], ['F', 'Familias'], ['P', 'Fotos']].map(function (x) { return '<button class="' + (TABAN === x[0] ? 'on' : '') + '" onclick="tabAn(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (TABAN === 'P') return page('animales', 'Animales', '', G, tabs + '<p class="note">' + (faltan ? (faltan === 1 ? 'Falta la foto de 1 animal.' : 'Faltan las fotos de ' + faltan + ' animales.') + ' Toca el cuadro para sacarla o elegirla.' : 'Todos tienen su foto.') + ' Toca una foto para ver toda la información de ese animal.</p><div class="gf">' + B.animales.map(cuadroFoto).join('') + '</div>');
   if (TABAN === 'F') return page('animales', 'Animales', '', G, tabs + familias());
   return page('animales', 'Animales', '', G, tabs + B.animales.map(function (a, i) {
     return '<button class="cd row" style="border:0;text-align:left;width:100%" onclick="go(\'ficha\',{an:' + i + '})">' + mini(a) + '<span style="flex:1"><span style="display:block;font:700 17px Archivo,sans-serif">' + esc(a.n) + '</span><span style="font:700 14px Archivo,sans-serif;color:#2f6b3f">' + esc(a.estado || a.tipo) + '</span>' +
@@ -490,6 +535,11 @@ VIEWS.animales = function () {
   }).join('') + '<p class="note">Para agregar un animal, escribe una fila nueva en la hoja Animales de la planilla.</p>');
 };
 AFTER.animales = function () { cargaMini(); };
+function fotoN(n) { var a = animalDe(n); return a ? mini(a) : ''; }
+function pillsAn(g, ns, cur, acc) { // botones con la foto de cada animal
+  return '<div class="pills">' + ns.map(function (n) { var on = n === cur, f = fotoN(n);
+    return '<button type="button" class="pl' + (f ? ' cf' : '') + (on ? ' on' : '') + '" data-g="' + g + '" data-v="' + esc(n) + '" data-a="' + acc + '" style="' + (on ? 'background:' + acc + ';border-color:' + acc : '') + '" onclick="pick(this)">' + f + '<span>' + esc(lim(n)) + '</span></button>'; }).join('') + '</div>';
+}
 function cajaPadre(n, rol) {
   if (!lim(n)) return '<button class="nd no" onclick="editaPadres()">' + rol + '<small>Falta anotar. Toca para agregar</small></button>';
   var a = animalDe(n), de = a && [lim(a.madre), lim(a.padre)].filter(Boolean).join(' y ');
@@ -530,26 +580,21 @@ VIEWS.ficha = function () {
   var pr = a.prenada ? '<div style="background:#f6e2dc;border:2px solid #a3301c;border-radius:14px;padding:10px 14px"><div style="font:700 16px Archivo,sans-serif;color:#7a2415">Preñada desde el ' + esc(fechaTxt(a.prenada).replace(/^\S+\s/, '')) + '</div>' +
     (a.parto ? '<div style="font:700 14px Archivo,sans-serif;color:#7a2415">Posible parto: ' + esc(fechaTxt(a.parto).replace(/^\S+\s/, '')) + (a.aviso ? ' · ' + esc(a.aviso) : '') + '</div>' : '') + '</div>' : '';
   return page('ficha', a.n, [a.tipo, a.edad].filter(Boolean).join(' · '), G,
-    '<div class="cd" style="padding:8px"><div id="ffoto" style="border-radius:14px;overflow:hidden;background:#dbe3d0;min-height:' + (a.foto ? 220 : 0) + 'px;display:' + (a.foto ? 'flex' : 'none') + ';align-items:center;justify-content:center;font:700 15px Archivo,sans-serif;color:#586459">' + (a.foto ? 'Cargando foto…' : '') + '</div>' +
-    '<div style="margin-top:8px">' + fotoBtn('fin', G, a.foto ? 'Cambiar foto' : 'Agregar foto') + '</div></div>' +
     '<div class="g3"><div class="cd" style="text-align:center"><div style="font:700 13px Archivo,sans-serif;color:#586459">Raza</div><div style="font:700 16px Archivo,sans-serif">' + esc(a.raza || '—') + '</div></div>' +
     '<div class="cd" style="text-align:center"><div style="font:700 13px Archivo,sans-serif;color:#586459">Litros mes</div><div id="flm" style="font:700 20px Archivo,sans-serif;color:#1f3d2b">…</div></div>' +
     '<div class="cd" style="text-align:center"><div style="font:700 13px Archivo,sans-serif;color:#586459">Promedio</div><div id="fpr" style="font:700 20px Archivo,sans-serif;color:#1f3d2b">…</div></div></div>' +
     '<div class="cd" id="fbars"><div style="font:700 15px Archivo,sans-serif;margin-bottom:8px">Litros por día este mes</div><div class="bars"></div></div>' + pr +
     '<div class="cd"><div style="font:700 15px Archivo,sans-serif;margin-bottom:4px">Historial</div><div id="fev" style="font:700 14px/1.5 Archivo,sans-serif;color:#3b483e">…</div></div>' +
     '<button class="btn" style="background:' + G + '" onclick="go(\'arbol\',{an:' + V.an + '})">Ver su familia</button>' +
-    '<button class="btn" style="background:#1f3d2b" onclick="go(\'historial\',{animal:B.animales[' + V.an + '].n})">Anotar en historial</button>');
+    '<button class="btn" style="background:#1f3d2b" onclick="go(\'historial\',{animal:B.animales[' + V.an + '].n})">Anotar en historial</button>' + fotoBtn('fin', G, a.foto ? 'Cambiar foto' : 'Agregar foto'), '',
+    a.foto ? '<div class="ffo" id="ffoto">' + (MINI[a.foto] ? '<img src="' + MINI[a.foto] + '" alt="">' : 'Cargando foto…') + '</div>' : '');
 };
 AFTER.ficha = function () {
   var a = B.animales[V.an], box = document.getElementById('ffoto');
-  if (a.foto) call('getFoto', [a.foto, false], function (d) { if (d) box.innerHTML = '<img src="' + d + '" alt="Foto de ' + esc(a.n) + '" style="width:100%;display:block">'; else box.textContent = 'No se pudo cargar la foto'; });
+  if (a.foto && String(MINI[a.foto] || '').length < 60000) call('getFoto', [a.foto, false], function (d) { if (d) box.innerHTML = '<img src="' + d + '" alt="Foto de ' + esc(a.n) + '" style="width:100%;display:block">'; else if (!MINI[a.foto]) box.textContent = 'No se pudo cargar la foto'; });
   window.onFotoLista = function (d) {
-    box.style.display = 'flex'; box.innerHTML = '<img src="' + d + '" alt="" style="width:100%;display:block;opacity:.5">';
-    toast('Subiendo foto…');
-    call('guardarFotoAnimal', [a.n, d], function (id) {
-      if (id === 'pendiente') return; // sin señal: ya avisó y se sube sola después
-      a.foto = id; var im = box.querySelector('img'); if (im) im.style.opacity = 1; toast('Foto guardada');
-    }, function (m) { box.innerHTML = '<div style="padding:18px;text-align:center;color:#7a2415">No se guardó la foto: ' + esc(m) + '</div>'; });
+    var an = V.an, vuelve = function () { if (V.view === 'ficha' && V.an === an) render(); };
+    subeFoto(a, d, function (ya) { if (ya) vuelve(); }, function () {});
   };
   call('getFicha', [B.animales[V.an].n], function (f) {
     document.getElementById('flm').textContent = f.esLechera ? Math.round(f.litrosMes) + ' L' : '—';
@@ -565,14 +610,14 @@ AFTER.ficha = function () {
 VIEWS.historial = function () {
   var T = '#1f3d2b', ns = B.animales.map(function (a) { return a.n; }).concat(['Todos']);
   return page('historial', 'Anotar en historial', '', T, fecha(T) +
-    '<div><span class="lb">Animal</span>' + pills('ha', ns, V.animal || ns[0], T) + '</div>' +
+    '<div><span class="lb">Animal</span>' + pillsAn('ha', ns, V.animal || ns[0], T) + '</div>' +
     '<div><span class="lb">¿Qué tipo?</span>' + pills('ht', B.eventos, B.eventos[0], T) + '</div>' +
     '<label><span class="lb">¿Qué pasó?</span><textarea class="in" id="hq" placeholder="Ej: se le puso Ivomec"></textarea></label>' +
     '<div><span class="lb">Foto (si quieres)</span><div id="hfoto" style="display:none;margin-bottom:8px"></div>' + fotoBtn('hin', T, 'Agregar foto') + '</div>' +
     '<button class="btn" id="save" style="background:#a3301c" onclick="saveH()">Anotar</button>');
 };
 AFTER.historial = function () {
-  FOTO = null;
+  FOTO = null; cargaMini();
   window.onFotoLista = function (d) { var b = document.getElementById('hfoto'); b.style.display = 'block';
     b.innerHTML = '<img src="' + d + '" alt="" style="width:100%;border-radius:14px;display:block">'; };
 };
@@ -648,7 +693,7 @@ function listaH() {
     h += '<div class="dh"><h2>' + diaLbl(k) + '</h2><span>' + diaLargo(k) + ' · ' + L.length + (L.length > 1 ? ' anotados' : ' anotado') + '</span></div>';
     if (HS.resumen) h += '<div class="sum"><div style="background:#2f6b3f">Entró<b>' + money(ent) + '</b></div><div style="background:#a3301c">Salió<b>' + money(sal) + '</b></div><div style="background:#2c5f73">Leche<b>' + nf(lit) + ' L</b></div></div>';
     h += '<div class="list">' + L.map(function (r) { var T = RT[r.t], x = regTxt(r), i = HS.L.indexOf(r);
-      return '<button class="it" style="border-left-color:' + T.c + '" onclick="abreR(' + i + ')"><span class="ic" style="background:' + T.bg + '">' + dib(T.tile) + '</span><span class="tx"><span class="t1">' + esc(x[0]) + '</span><span class="t2">' + esc(x[1]) + '</span>' +
+      return '<button class="it" style="border-left-color:' + T.c + '" onclick="abreR(' + i + ')"><span class="ic" style="background:' + T.bg + '">' + (r.t === 'animal' && fotoN(r.animal) || dib(T.tile)) + '</span><span class="tx"><span class="t1">' + esc(x[0]) + '</span><span class="t2">' + esc(x[1]) + '</span>' +
         '<span class="t2">' + (r.hora ? r.hora + ' ' : '') + (r.quien ? '<span class="who">' + esc(r.quien) + '</span>' : '') + (r.ed ? ' <span class="ed">· editado</span>' : '') + '</span></span>' +
         (x[2] ? '<span class="amt" style="color:' + x[3] + '">' + esc(x[2]) + (x[4] ? '<span class="t2" style="color:#a3301c">debe</span>' : '') + '</span>' : '') + '</button>'; }).join('') + '</div>';
   });
@@ -657,7 +702,7 @@ function listaH() {
 window.cargaH = function () {
   call('getRegistros', [desdeK(HS.dias)], function (L) { HS.L = L; if (V.view === 'anotado') pintaH(); });
 };
-AFTER.anotado = function () { if (!HS.L) cargaH(); };
+AFTER.anotado = function () { if (!HS.L) cargaH(); cargaMini(); };
 
 // --- detalle, editar y borrar (hoja que sube desde abajo) ---
 window.abreR = function (i) { HS.r = HS.L[i]; HS.modo = 'ver'; hoja(); };
@@ -683,7 +728,7 @@ function formR(r) {
   var c = RT[r.t].c, f = r.t === 'quesos' ? '' : field('Fecha', 'e_f', r.f, 'date');
   var sl = function (id, L, cur) { if (cur && L.indexOf(cur) < 0) L = [cur].concat(L); return '<select class="in" id="' + id + '"><option value="">Ninguno</option>' + L.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; };
   var ins = B.insumos.map(function (x) { return x.n; }), un = function (L, cur) { return cur && L.indexOf(cur) < 0 ? L.concat([cur]) : L; };
-  if (r.t === 'ordena') return f + B.vacas.map(function (n, i) { return '<div class="row">' + faceOf(n) + '<span style="flex:1;font:700 16px Archivo,sans-serif">' + esc(n) + '</span><input class="in elit" data-n="' + esc(n) + '" inputmode="decimal" value="' + esc(fv(r.litros[n])) + '" style="width:84px;text-align:center" aria-label="Litros ' + esc(n) + '"></div>'; }).join('') +
+  if (r.t === 'ordena') return f + B.vacas.map(function (n, i) { return '<div class="row">' + (fotoN(n) || faceOf(n)) + '<span style="flex:1;font:700 16px Archivo,sans-serif">' + esc(n) + '</span><input class="in elit" data-n="' + esc(n) + '" inputmode="decimal" value="' + esc(fv(r.litros[n])) + '" style="width:84px;text-align:center" aria-label="Litros ' + esc(n) + '"></div>'; }).join('') +
     '<div class="g2">' + field('Leche envasada (L)', 'e_env', fv(r.env), 'num') + field('Terneros / casa (L)', 'e_ter', fv(r.ter), 'num') + '</div>';
   if (r.t === 'quesos') return field('Quesos hechos', 'e_q', fv(r.quesos), 'num');
   if (r.t === 'venta') return f + '<label><span class="lb">Cliente</span><input class="in" id="e_cli" list="e_clis" value="' + esc(r.cliente) + '"><datalist id="e_clis">' + B.clientes.map(function (x) { return '<option value="' + esc(x.n) + '">'; }).join('') + '</datalist></label>' +
@@ -705,12 +750,12 @@ function formR(r) {
 }
 function hoja() {
   var r = HS.r, T = RT[r.t], x = regTxt(r), h;
-  var top = '<div class="grab"></div><div class="row"><span class="ic" style="background:' + T.bg + ';border-radius:14px;width:74px;height:56px;display:flex;align-items:center;justify-content:center;flex:none">' + dib(T.tile) + '</span><div><span class="tag" style="background:' + T.c + ';color:#fff">' + T.n + '</span><div style="font:700 22px/1.15 Archivo,sans-serif;color:#17261c">' + esc(x[0]) + '</div></div></div>';
+  var top = '<div class="grab"></div><div class="row"><span class="ic" style="background:' + T.bg + ';border-radius:14px;width:74px;height:56px;display:flex;align-items:center;justify-content:center;flex:none">' + (r.t === 'animal' && fotoN(r.animal) || dib(T.tile)) + '</span><div><span class="tag" style="background:' + T.c + ';color:#fff">' + T.n + '</span><div style="font:700 22px/1.15 Archivo,sans-serif;color:#17261c">' + esc(x[0]) + '</div></div></div>';
   var hojaN = { ordena: 'Producción', quesos: 'Producción', venta: 'Ventas', gasto: 'Gastos', trabajo: 'Diario de trabajos', animal: 'Historial animales' }[r.t];
   var qtxt = r.t === 'quesos' ? 'Se borran los quesos de ese día (la ordeña queda).' : r.t === 'ordena' && r.quesos !== '' ? 'Se borran los litros de ese día.' : 'Se quita la fila de la hoja <b>' + hojaN + '</b> de la planilla.';
   if (HS.modo === 'borrar') h = top + '<div class="warn"><b>¿Borrar este registro?</b><br>' + qtxt + ' No se puede deshacer.</div><div class="acts"><button class="btn" style="background:#586459" onclick="HS.modo=\'ver\';hoja()">No, volver</button><button class="btn" id="save" style="background:#a3301c" onclick="borraR()">Sí, borrar</button></div>';
   else if (HS.modo === 'editar') h = top + '<div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">' + formR(r) + '</div><div class="acts"><button class="btn" style="background:#586459" onclick="HS.modo=\'ver\';hoja()">Cancelar</button><button class="btn" id="save" style="background:#a3301c" onclick="guardaR()">Guardar</button></div><p class="note" style="margin-top:10px">Al guardar se corrige la misma fila en la hoja ' + hojaN + '.</p>';
-  else h = top + '<div style="margin-top:10px">' + detalle(r) + '</div><div class="acts"><button class="btn lt" onclick="HS.modo=\'borrar\';hoja()">Borrar</button><button class="btn" style="background:' + T.c + '" onclick="HS.modo=\'editar\';hoja()">Editar</button></div><button class="btn" style="background:none;color:#586459;margin-top:6px;min-height:48px" onclick="cierraR()">Cerrar</button>';
+  else h = top + '<div style="margin-top:10px">' + detalle(r) + '</div><div class="acts"><button class="btn lt" onclick="HS.modo=\'borrar\';hoja()">Borrar</button><button class="btn" style="background:' + T.c + '" onclick="HS.modo=\'editar\';hoja()">Editar</button></div>' + (r.t === 'animal' && animalDe(r.animal) ? '<button class="btn" style="background:#1f3d2b;margin-top:10px" onclick="cierraR();go(\'ficha\',{an:' + B.animales.indexOf(animalDe(r.animal)) + '})">Ver toda su información</button>' : '') + '<button class="btn" style="background:none;color:#586459;margin-top:6px;min-height:48px" onclick="cierraR()">Cerrar</button>';
   var s = document.getElementById('sheet'); s.innerHTML = h; s.style.display = 'block'; s.scrollTop = 0; document.getElementById('sheetBg').style.display = 'block';
 }
 function chkR(r) { var c = { f: r.f }; if (r.t === 'venta') c.b = r.cliente; else if (r.t === 'gasto' || r.t === 'trabajo') c.b = r.tipo; else if (r.t === 'animal') c.b = r.animal; return c; }
